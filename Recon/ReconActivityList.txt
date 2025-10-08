@@ -1,0 +1,146 @@
+# Recon (reconnaissance) — ethical hacking phase (expert-level overview)
+
+> Quick note: this is an **ethical**, high-level guide intended for authorized penetration tests, red-team engagements, or defensive security research. **Do not** perform active scanning, social-engineering, or any intrusive activity without explicit written authorization (rules of engagement).
+
+Below is a focused, markdown-formatted list of the typical activities and **tools / tool categories** used during the recon phase. I’ll group items and add short notes on *what* they do (no step-by-step attack instructions).
+
+---
+
+## 1) Recon objectives (what you're trying to collect)
+
+* **Scope**: in-scope assets (domains, subdomains, IP ranges), out-of-scope list.
+* **Asset inventory**: domains, subdomains, hosts, IPs, ASNs, cloud providers, CDN usage.
+* **Service & tech stack**: web server, frameworks, languages, CDN, WAF, mail providers, exposed APIs.
+* **Public metadata**: DNS records, certificates, WHOIS, historical records (archived sites).
+* **People & org info**: employee names, job titles, emails, public profiles, org charts, third-party vendors.
+* **Exposure & attack surface map**: external endpoints, developer/test environments, forgotten assets.
+* **Signals for follow-up**: potential targets for authenticated testing, social engineering, or active scanning (subject to ROE).
+
+---
+
+## 2) High-level recon phases (ordered, conceptually)
+
+1. **Define scope & ROE** (authorization, timing, allowed methods).
+2. **Passive OSINT (non-intrusive)** — gather everything visible publicly without touching the target directly.
+3. **Enumerative discovery (low-impact, passive/authorized active)** — subdomain enumeration, certificate logs, public cloud discovery.
+4. **Active discovery (only with permission)** — port scans, service fingerprinting, vulnerability checks.
+5. **Aggregation & analysis** — combine data, remove duplicates, map attack surface.
+6. **Reporting notes & handoff** — document findings, risk level, and recommended next steps.
+
+---
+
+## 3) Passive reconnaissance — activities & example tools (non-intrusive)
+
+> Purpose: collect public information without probing the target directly.
+
+* **Search engines & Google dorking** — targeted queries to discover exposed files/pages.
+* **Public code & package registries** — GitHub, GitLab, npm, PyPI (leaked keys, configs).
+* **Social media & people search** — LinkedIn, Twitter/X, public bios, employee lists.
+* **Certificate transparency logs & CT search** — discover issued TLS certs and subdomains (e.g., crt.sh).
+* **WHOIS & domain history** — registrar data, registration dates, historical contacts.
+* **Web archives** — Wayback Machine / archive.org for historical pages and forgotten endpoints.
+* **Public security scanners / search engines** — Shodan, Censys, BinaryEdge (indexed Internet-connected assets).
+* **Threat intel & paste sites** — VirusTotal, pastebin, public leaks.
+* **OSINT automation platforms** — Maltego, SpiderFoot, Recon-ng (aggregate many sources).
+
+---
+
+## 4) Enumerative discovery — activities & example tools
+
+> Purpose: build a comprehensive inventory (may include passive API queries and passive DNS).
+
+* **Subdomain enumeration (passive + active options)** — Amass, Sublist3r, assetfinder (passive sources + certificate logs).
+* **Passive DNS & historical DNS** — services that show historical A/AAAA/CNAME changes.
+* **Certificate transparency lookups** — find domains/subdomains from cert logs.
+* **DNS record enumeration** — gather MX, TXT, SPF, DMARC, CAA (information useful for mail & misconfig).
+* **Third-party / cloud discovery** — identify cloud buckets, exposed S3/GCS containers, cloud services via public metadata.
+* **Technology fingerprinting (passive)** — Wappalyzer, BuiltWith (identify frameworks, analytics, CDNs).
+
+---
+
+## 5) Active reconnaissance (only with explicit permission) — activities & example tools
+
+> **Strong caution**: active recon can impact systems and may be regulated. Only perform within ROE.
+
+* **Port & service discovery** — Nmap, masscan (discover open ports and basic service banners).
+* **Service fingerprinting & banner grabbing** — determine versions and service types for further testing.
+* **Web crawling / spidering** — Burp Suite (spider), OWASP ZAP (to enumerate web endpoints).
+* **Directory & content discovery** — tools for common files/paths discovery (e.g., dirb/dirbuster/gobuster).
+* **Vulnerability scanning (non-exploitative)** — Nessus, OpenVAS (identify known CVEs; interpret results defensively).
+* **Authenticated scanning** — with creds (if in scope) to map internal attack surface.
+
+---
+
+## 6) Social & physical reconnaissance (ethical, authorized)
+
+* **LinkedIn / job postings** — infer tech stack, vendor names, employee roles.
+* **Company press releases / filings** — identify acquisitions, subsidiary domains.
+* **Dumpster/diving and physical recon** — only if expressly authorized and safe; otherwise avoid.
+* **Pretexting + phishing reconnaissance** — **only** under an explicit social-engineering engagement and plan.
+
+---
+
+## 7) Data aggregation & output formats (helpful for vibe coding)
+
+> Capture recon results in structured formats for automation and visualization.
+
+* **Suggested fields to capture (CSV/JSON):**
+
+  * `asset_type` (domain/subdomain/IP/URL/cloud\_bucket)
+  * `identifier` (e.g., sub.domain.tld or 203.0.113.5)
+  * `ip`
+  * `asn`
+  * `whois_registrar`
+  * `dns_records` (A, AAAA, MX, TXT, CNAME)
+  * `tls_cert` (subject, issuer, SANs, first\_seen)
+  * `open_ports` (if active allowed)
+  * `services` (http, ssh, smtp, etc.)
+  * `technologies` (web server, language, frameworks)
+  * `discovery_sources` (crt.sh, Shodan, GitHub, Google)
+  * `first_seen` / `last_seen` timestamps
+  * `notes` / `sensitivity` / `in_scope` flag
+
+* **Common output formats:** CSV, JSON, SQLite/DB, ELK-friendly JSON, Graph (edges/nodes) for visualization.
+
+---
+
+## 8) Example tool list (by category — **names only**, used in professional recon)
+
+* **OSINT aggregation:** Maltego, SpiderFoot, Recon-ng
+* **Search engines & dorking:** Google, Bing, custom search queries
+* **Certificate & DNS:** crt.sh (CT logs), Passive DNS providers
+* **Subdomain discovery / asset inventory:** Amass, Subfinder, Sublist3r, assetfinder
+* **Internet asset search:** Shodan, Censys, BinaryEdge
+* **Code & leak search:** GitHub, GitLab search, GitHub code search, public leak monitors, VirusTotal
+* **Web tech fingerprinting:** Wappalyzer, BuiltWith
+* **Web crawling & proxying:** Burp Suite, OWASP ZAP
+* **Service/port discovery (active):** Nmap, masscan (use only with permission)
+* **Directory brute / content discovery:** gobuster, dirb, dirsearch
+* **Vulnerability scanners:** Nessus, OpenVAS, Nikto (note: intrusive; use carefully)
+* **Email & people search:** hunter.io, LinkedIn, public directories
+* **Automation & scripting:** custom Python scripts, recon frameworks (to glue data together)
+* **Visualization & graphing:** Maltego, Gephi, Neo4j, custom D3 visualizations
+
+---
+
+## 9) Best practices, ethics, and legal reminders
+
+* **Get written authorization** (scope, allowed IPs, allowed techniques, timing, data handling).
+* **Minimize impact** — prefer passive OSINT until active methods are explicitly allowed.
+* **Log everything** — timestamps, tools used, commands (if permitted), who authorized the action.
+* **Respect privacy & data protection laws** — handle PII and credentials safely; follow disclosure practices.
+* **Coordinate with stakeholders** — IT contacts, SOC, legal, and incident response teams if you discover critical exposures.
+
+---
+
+## 10) Quick tips for your vibe coding project
+
+* Model recon as **pipelines**: (1) data collectors → (2) normalizers/filters → (3) dedup & enrichers → (4) graph builder + UI.
+* Keep each collector modular and return standardized JSON so you can combine results easily.
+* Add a confidence / source score to prioritize triage.
+* Provide a “safe mode” toggle to ensure only passive collectors run by default (helpful for demos in class).
+* Include metadata about **how** an item was discovered so reviewers can decide whether to escalate to active testing.
+
+---
+
+
